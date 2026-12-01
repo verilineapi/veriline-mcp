@@ -7,14 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-02
+
 ### Added
 
+- Five tools for the two batch 2 APIs now live on API.market (11 tools total):
+  - `extract_page_markdown` — `GET /v1/extract` (Webpage to Clean Markdown & Metadata)
+  - `extract_page_metadata` — `GET /v1/metadata` (same product)
+  - `get_sec_company` — `GET /v1/company/{ticker_or_cik}` (SEC EDGAR Clean Company Financials)
+  - `get_sec_financials` — `GET /v1/financials/{ticker_or_cik}` (same product)
+  - `get_sec_filings` — `GET /v1/filings/{ticker_or_cik}` (same product)
+- Optional env overrides `VERILINE_WEB_MARKDOWN_BASE` / `VERILINE_WEB_MARKDOWN_KEY` and `VERILINE_SEC_FINANCIALS_BASE` / `VERILINE_SEC_FINANCIALS_KEY`.
+- Tool descriptions note that oversized markdown pages may set `truncated: true`.
 - Optional GitHub Actions publish workflow (manual `workflow_dispatch` only; not enabled on push or tags).
-- Notes for a v1.1.0 branch once batch 2 (webpage markdown and SEC EDGAR) listings are approved (`scripts/v1.1.0-batch2.md`).
 
 ### Confirmed
 
-- Default `VERILINE_API_BASE` (`https://prod.api.market/api/v1/veriline`) and buyer header `x-api-market-key` confirmed against the live API.market Veriline listings on 26 Nov 2026 (Australia/Brisbane). No default value changed.
+- Batch 2 product slugs `webpage-to-markdown` and `sec-edgar-financials` confirmed against the live store pages on 2 Dec 2026 (Australia/Brisbane). Default `VERILINE_API_BASE` and buyer header `x-api-market-key` were already confirmed on 26 Nov 2026.
 
 ## [1.0.0] - 2026-11-25
 
@@ -32,4 +41,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 5 second default request timeout, clean JSON error mapping, secret redaction in error payloads.
 - `server.json` for the Official MCP Registry (`io.github.verilineapi/veriline-mcp`).
 
+[1.1.0]: https://github.com/verilineapi/veriline-mcp/releases/tag/v1.1.0
 [1.0.0]: https://github.com/verilineapi/veriline-mcp/releases/tag/v1.0.0

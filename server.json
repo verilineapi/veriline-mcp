@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.verilineapi/veriline-mcp",
   "title": "Veriline API",
-  "description": "MCP tools for Veriline email, VAT/LEI/IBAN, and US NPI APIs via API.market.",
-  "version": "1.0.0",
+  "description": "MCP tools for Veriline email, VAT/LEI/IBAN, NPI, page markdown, and SEC EDGAR APIs via API.market.",
+  "version": "1.1.0",
   "repository": {
     "url": "https://github.com/verilineapi/veriline-mcp",
     "source": "github"
@@ -13,7 +13,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@verilineapi/mcp",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "transport": {
         "type": "stdio"
       },
@@ -58,6 +58,20 @@
         {
           "name": "VERILINE_NPI_BASE",
           "description": "Optional full base URL for the US NPI Lookup product.",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "string"
+        },
+        {
+          "name": "VERILINE_WEB_MARKDOWN_BASE",
+          "description": "Optional full base URL for the Webpage to Clean Markdown & Metadata product.",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "string"
+        },
+        {
+          "name": "VERILINE_SEC_FINANCIALS_BASE",
+          "description": "Optional full base URL for the SEC EDGAR Clean Company Financials product.",
           "isRequired": false,
           "isSecret": false,
           "format": "string"

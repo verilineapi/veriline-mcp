@@ -40,17 +40,25 @@ function liveEnv(): EnvLike {
   const merged: EnvLike = { ...fileEnv, ...process.env };
   return {
     VERILINE_AUTH_HEADER: merged.VERILINE_AUTH_HEADER ?? "X-Gateway-Secret",
-    VERILINE_TIMEOUT_MS: merged.VERILINE_TIMEOUT_MS ?? "10000",
+    VERILINE_TIMEOUT_MS: merged.VERILINE_TIMEOUT_MS ?? "20000",
     VERILINE_EMAIL_AUDITOR_BASE:
       merged.VERILINE_EMAIL_AUDITOR_BASE ?? "https://email-auditor.verilineapi.workers.dev",
     VERILINE_BUSINESS_ID_BASE:
       merged.VERILINE_BUSINESS_ID_BASE ?? "https://business-id.verilineapi.workers.dev",
     VERILINE_NPI_BASE: merged.VERILINE_NPI_BASE ?? "https://npi.verilineapi.workers.dev",
+    VERILINE_WEB_MARKDOWN_BASE:
+      merged.VERILINE_WEB_MARKDOWN_BASE ?? "https://web-markdown.verilineapi.workers.dev",
+    VERILINE_SEC_FINANCIALS_BASE:
+      merged.VERILINE_SEC_FINANCIALS_BASE ?? "https://sec-financials.verilineapi.workers.dev",
     VERILINE_EMAIL_AUDITOR_KEY:
       merged.VERILINE_EMAIL_AUDITOR_KEY ?? merged.GATEWAY_SECRET_EMAIL ?? merged.VERILINE_API_KEY,
     VERILINE_BUSINESS_ID_KEY:
       merged.VERILINE_BUSINESS_ID_KEY ?? merged.GATEWAY_SECRET_BIZ ?? merged.VERILINE_API_KEY,
     VERILINE_NPI_KEY: merged.VERILINE_NPI_KEY ?? merged.GATEWAY_SECRET_NPI ?? merged.VERILINE_API_KEY,
+    VERILINE_WEB_MARKDOWN_KEY:
+      merged.VERILINE_WEB_MARKDOWN_KEY ?? merged.GATEWAY_SECRET_WEB ?? merged.VERILINE_API_KEY,
+    VERILINE_SEC_FINANCIALS_KEY:
+      merged.VERILINE_SEC_FINANCIALS_KEY ?? merged.GATEWAY_SECRET_SEC ?? merged.VERILINE_API_KEY,
   };
 }
 
@@ -66,7 +74,13 @@ const maybe = ENABLED ? describe : describe.skip;
 
 maybe("live smoke against workers.dev origins", () => {
   const env = liveEnv();
-  const secrets = [env.VERILINE_EMAIL_AUDITOR_KEY, env.VERILINE_BUSINESS_ID_KEY, env.VERILINE_NPI_KEY];
+  const secrets = [
+    env.VERILINE_EMAIL_AUDITOR_KEY,
+    env.VERILINE_BUSINESS_ID_KEY,
+    env.VERILINE_NPI_KEY,
+    env.VERILINE_WEB_MARKDOWN_KEY,
+    env.VERILINE_SEC_FINANCIALS_KEY,
+  ];
   const config = loadConfig(env);
   const ctx = { config, fetchImpl: fetch };
 
@@ -75,6 +89,8 @@ maybe("live smoke against workers.dev origins", () => {
     expect(Boolean(env.VERILINE_EMAIL_AUDITOR_KEY)).toBe(true);
     expect(Boolean(env.VERILINE_BUSINESS_ID_KEY)).toBe(true);
     expect(Boolean(env.VERILINE_NPI_KEY)).toBe(true);
+    expect(Boolean(env.VERILINE_WEB_MARKDOWN_KEY)).toBe(true);
+    expect(Boolean(env.VERILINE_SEC_FINANCIALS_KEY)).toBe(true);
   });
 
   const cases: Array<{ name: string; args: Record<string, unknown>; expectPath: string }> = [
@@ -84,6 +100,11 @@ maybe("live smoke against workers.dev origins", () => {
     { name: "validate_iban", args: { iban: "DE89 3704 0044 0532 0130 00" }, expectPath: "data" },
     { name: "get_npi", args: { number: "1003000126" }, expectPath: "data" },
     { name: "search_npi", args: { last_name: "Smith", state: "CA", limit: 1 }, expectPath: "data" },
+    { name: "extract_page_markdown", args: { url: "https://example.com", max_chars: 4000 }, expectPath: "data" },
+    { name: "extract_page_metadata", args: { url: "https://example.com" }, expectPath: "data" },
+    { name: "get_sec_company", args: { ticker_or_cik: "AAPL" }, expectPath: "data" },
+    { name: "get_sec_financials", args: { ticker_or_cik: "AAPL", period: "annual", limit: 1 }, expectPath: "data" },
+    { name: "get_sec_filings", args: { ticker_or_cik: "AAPL", form: "10-K", limit: 1 }, expectPath: "data" },
   ];
 
   it.each(cases)("$name succeeds through the tool handler", async ({ name, args, expectPath }) => {

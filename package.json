@@ -1,7 +1,7 @@
 {
   "name": "@verilineapi/mcp",
-  "version": "1.0.0",
-  "description": "MCP server for Veriline API — email deliverability, VAT/LEI/IBAN, and US NPI tools via API.market",
+  "version": "1.1.0",
+  "description": "MCP server for Veriline API \u2014 email deliverability, VAT/LEI/IBAN, US NPI, webpage markdown, and SEC EDGAR financials via API.market",
   "mcpName": "io.github.verilineapi/veriline-mcp",
   "type": "module",
   "license": "MIT",
@@ -30,7 +30,12 @@
     "vies",
     "lei",
     "iban",
-    "npi"
+    "npi",
+    "markdown",
+    "webpage",
+    "sec",
+    "edgar",
+    "financials"
   ],
   "engines": {
     "node": ">=20"

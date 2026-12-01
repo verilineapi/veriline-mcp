@@ -2,16 +2,20 @@
  * Runtime configuration for the Veriline MCP server.
  *
  * Host and per-product bases are configurable. Defaults were confirmed
- * on 26 Nov 2026 (Australia/Brisbane) against the live API.market Veriline
- * product pages and playground docs:
+ * against the live API.market Veriline product pages and playground docs:
  *   https://prod.api.market/api/v1/veriline/{product-slug}/{endpoint-path}
  *
- * The buyer auth header default (`x-api-market-key`) is confirmed in official
- * API.market documentation and on the live Veriline listings. The gateway
- * also accepts the legacy alias `x-magicapi-key`.
+ * Batch 1 slugs and the buyer auth header (`x-api-market-key`) were confirmed
+ * on 26 Nov 2026 (Australia/Brisbane). Batch 2 slugs (`webpage-to-markdown`,
+ * `sec-edgar-financials`) were confirmed against the live store pages
+ * https://api.market/store/veriline/webpage-to-markdown and
+ * https://api.market/store/veriline/sec-edgar-financials on 2 Dec 2026
+ * (Australia/Brisbane).
+ *
+ * The gateway also accepts the legacy alias `x-magicapi-key`.
  */
 
-export const PACKAGE_VERSION = "1.0.0";
+export const PACKAGE_VERSION = "1.1.0";
 export const SERVER_NAME = "veriline-mcp";
 
 /** Confirmed API.market org/base (live Veriline listings, 26 Nov 2026). */
@@ -26,6 +30,8 @@ export const PRODUCT_SLUGS = {
   emailAuditor: "email-deliverability-auditor",
   businessId: "business-tax-id-validator",
   npi: "npi-registry-lookup",
+  webMarkdown: "webpage-to-markdown",
+  secFinancials: "sec-edgar-financials",
 } as const;
 
 export type ProductId = keyof typeof PRODUCT_SLUGS;
@@ -109,6 +115,14 @@ export function loadConfig(env: EnvLike = process.env): VerilineConfig {
       "VERILINE_NPI_BASE",
       optionalTrim(env.VERILINE_NPI_BASE) ?? `${apiBase}/${PRODUCT_SLUGS.npi}`,
     ),
+    webMarkdown: assertHttpUrl(
+      "VERILINE_WEB_MARKDOWN_BASE",
+      optionalTrim(env.VERILINE_WEB_MARKDOWN_BASE) ?? `${apiBase}/${PRODUCT_SLUGS.webMarkdown}`,
+    ),
+    secFinancials: assertHttpUrl(
+      "VERILINE_SEC_FINANCIALS_BASE",
+      optionalTrim(env.VERILINE_SEC_FINANCIALS_BASE) ?? `${apiBase}/${PRODUCT_SLUGS.secFinancials}`,
+    ),
   };
 
   return {
@@ -121,6 +135,8 @@ export function loadConfig(env: EnvLike = process.env): VerilineConfig {
       emailAuditor: optionalTrim(env.VERILINE_EMAIL_AUDITOR_KEY),
       businessId: optionalTrim(env.VERILINE_BUSINESS_ID_KEY),
       npi: optionalTrim(env.VERILINE_NPI_KEY),
+      webMarkdown: optionalTrim(env.VERILINE_WEB_MARKDOWN_KEY),
+      secFinancials: optionalTrim(env.VERILINE_SEC_FINANCIALS_KEY),
     },
   };
 }

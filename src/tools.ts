@@ -121,6 +121,83 @@ export const searchNpiSchema = z
       .describe("Optional NPPES address-purpose filter."),
 });
 
+
+export const extractPageMarkdownSchema = z.object({
+  url: text(
+    z.string().min(1),
+    "Absolute http(s) URL of the page to fetch. Private, local and cloud-metadata addresses are rejected.",
+  ),
+  include_links: z
+    .boolean()
+    .optional()
+    .describe("If true, markdown includes [text](url) links. The links array is always populated. Defaults to true."),
+  include_images: z
+    .boolean()
+    .optional()
+    .describe("If true, markdown includes ![alt](src) images and the response includes an images array. Defaults to false."),
+  main_content: z
+    .boolean()
+    .optional()
+    .describe("If true, nav, footer, aside, script and style are stripped before markdown is produced. Defaults to true."),
+  max_chars: z
+    .number()
+    .int()
+    .min(0)
+    .max(200000)
+    .optional()
+    .describe("Maximum markdown length (0–200000, default 100000). Extra content is dropped and truncated=true is set."),
+});
+
+export const extractPageMetadataSchema = z.object({
+  url: text(
+    z.string().min(1),
+    "Absolute http(s) URL of the page to fetch. Private, local and cloud-metadata addresses are rejected.",
+  ),
+});
+
+export const getSecCompanySchema = z.object({
+  ticker_or_cik: text(
+    z.string().min(1),
+    "US ticker (AAPL, BRK-B, BRK.B) or CIK (320193 or 0000320193, optional CIK prefix).",
+  ),
+});
+
+export const getSecFinancialsSchema = z.object({
+  ticker_or_cik: text(
+    z.string().min(1),
+    "US ticker (AAPL, BRK-B, BRK.B) or CIK (320193 or 0000320193, optional CIK prefix).",
+  ),
+  period: z
+    .enum(["annual", "quarterly"])
+    .optional()
+    .describe("annual = 10-K FY periods; quarterly = 10-Q Q1–Q3 periods (Q4 is not invented). Defaults to annual."),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(20)
+    .optional()
+    .describe("Number of periods to return (1–20; default 4 annual, 8 quarterly)."),
+});
+
+export const getSecFilingsSchema = z.object({
+  ticker_or_cik: text(
+    z.string().min(1),
+    "US ticker (AAPL, BRK-B, BRK.B) or CIK (320193 or 0000320193, optional CIK prefix).",
+  ),
+  form: z
+    .string()
+    .optional()
+    .describe("Comma-separated SEC form types. Default 10-K,10-Q,8-K. Amendments are included only if requested (e.g. 10-K/A)."),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(50)
+    .optional()
+    .describe("Number of filings to return (1–50, default 20)."),
+});
+
 export interface ToolDef {
   name: string;
   title: string;
@@ -255,6 +332,86 @@ export const TOOLS: ToolDef[] = [
         skip: a.skip,
         country_code: a.country_code,
         address_purpose: a.address_purpose,
+      });
+    },
+  },
+
+  {
+    name: "extract_page_markdown",
+    title: "Extract page markdown",
+    description:
+      "Fetch a public web page and return clean Markdown plus title, headings, links, OpenGraph, Twitter card and JSON-LD metadata. Built for AI agents and RAG pipelines. Oversized pages return partial markdown with truncated: true and bytes_processed. Only http(s) URLs are accepted; private and cloud-metadata addresses are blocked.",
+    product: "webMarkdown",
+    schema: extractPageMarkdownSchema,
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
+    handler: async (args, ctx) => {
+      const { url, include_links, include_images, main_content, max_chars } = args as z.infer<
+        typeof extractPageMarkdownSchema
+      >;
+      return call(ctx, "webMarkdown", "/v1/extract", {
+        url,
+        include_links,
+        include_images,
+        main_content,
+        max_chars,
+      });
+    },
+  },
+  {
+    name: "extract_page_metadata",
+    title: "Extract page metadata",
+    description:
+      "Fetch a public web page and return metadata only (title, description, canonical, lang, headings, links, OpenGraph, Twitter card, JSON-LD, word count). Oversized pages set truncated: true and bytes_processed. Use extract_page_markdown when you also need the Markdown body.",
+    product: "webMarkdown",
+    schema: extractPageMetadataSchema,
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
+    handler: async (args, ctx) => {
+      const { url } = args as z.infer<typeof extractPageMetadataSchema>;
+      return call(ctx, "webMarkdown", "/v1/metadata", { url });
+    },
+  },
+  {
+    name: "get_sec_company",
+    title: "Get an SEC company profile",
+    description:
+      "Look up a US SEC-registered company by ticker or CIK. Returns name, CIK, tickers, exchange, SIC, fiscal year end and related profile fields from the official EDGAR submissions API.",
+    product: "secFinancials",
+    schema: getSecCompanySchema,
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
+    handler: async (args, ctx) => {
+      const { ticker_or_cik } = args as z.infer<typeof getSecCompanySchema>;
+      return call(ctx, "secFinancials", `/v1/company/${encodeURIComponent(ticker_or_cik)}`);
+    },
+  },
+  {
+    name: "get_sec_financials",
+    title: "Get SEC company financials",
+    description:
+      "Get clean annual or quarterly financials for a US SEC-registered company by ticker or CIK. Returns aligned periods with revenue, net income, operating cash flow, free cash flow, assets, liabilities, equity, EPS and shares, from official EDGAR companyconcept data.",
+    product: "secFinancials",
+    schema: getSecFinancialsSchema,
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
+    handler: async (args, ctx) => {
+      const { ticker_or_cik, period, limit } = args as z.infer<typeof getSecFinancialsSchema>;
+      return call(ctx, "secFinancials", `/v1/financials/${encodeURIComponent(ticker_or_cik)}`, {
+        period,
+        limit,
+      });
+    },
+  },
+  {
+    name: "get_sec_filings",
+    title: "List recent SEC filings",
+    description:
+      "List recent EDGAR filings for a US SEC-registered company by ticker or CIK, with links to the primary document and the filing index on sec.gov. Filter by comma-separated form types (default 10-K,10-Q,8-K).",
+    product: "secFinancials",
+    schema: getSecFilingsSchema,
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
+    handler: async (args, ctx) => {
+      const { ticker_or_cik, form, limit } = args as z.infer<typeof getSecFilingsSchema>;
+      return call(ctx, "secFinancials", `/v1/filings/${encodeURIComponent(ticker_or_cik)}`, {
+        form,
+        limit,
       });
     },
   },

@@ -4,7 +4,9 @@ import {
   TOOLS,
   TOOL_NAMES,
   auditEmailDeliverabilitySchema,
+  extractPageMarkdownSchema,
   getNpiSchema,
+  getSecFinancialsSchema,
   lookupLeiSchema,
   searchNpiSchema,
 } from "../src/tools.js";
@@ -26,7 +28,7 @@ function jsonOk(data: unknown) {
 }
 
 describe("tool catalog", () => {
-  it("exposes exactly the six Veriline endpoints", () => {
+  it("exposes exactly the eleven Veriline endpoints", () => {
     expect(TOOL_NAMES).toEqual([
       "audit_email_deliverability",
       "validate_vat",
@@ -34,10 +36,19 @@ describe("tool catalog", () => {
       "validate_iban",
       "get_npi",
       "search_npi",
+      "extract_page_markdown",
+      "extract_page_metadata",
+      "get_sec_company",
+      "get_sec_financials",
+      "get_sec_filings",
     ]);
     for (const tool of TOOLS) {
       expect(tool.description.length).toBeGreaterThan(40);
       expect(tool.annotations.readOnlyHint).toBe(true);
+    }
+    for (const name of ["extract_page_markdown", "extract_page_metadata"]) {
+      const tool = TOOLS.find((t) => t.name === name);
+      expect(tool?.description).toMatch(/truncated: true/);
     }
   });
 });
@@ -57,6 +68,18 @@ describe("zod schemas", () => {
     expect(() => getNpiSchema.parse({ number: "123" })).toThrow();
     expect(getNpiSchema.parse({ number: "1003000126" }).number).toBe("1003000126");
     expect(searchNpiSchema.parse({ last_name: "Smith", state: "CA", limit: 1 }).state).toBe("CA");
+  });
+
+  it("accepts extract and SEC arguments", () => {
+    expect(extractPageMarkdownSchema.parse({ url: "https://example.com", max_chars: 1000 }).url).toBe(
+      "https://example.com",
+    );
+    expect(() => extractPageMarkdownSchema.parse({})).toThrow();
+    expect(() => extractPageMarkdownSchema.parse({ url: "https://example.com", max_chars: -1 })).toThrow();
+    expect(getSecFinancialsSchema.parse({ ticker_or_cik: "AAPL", period: "annual", limit: 1 }).ticker_or_cik).toBe(
+      "AAPL",
+    );
+    expect(() => getSecFinancialsSchema.parse({ ticker_or_cik: "AAPL", period: "weekly" })).toThrow();
   });
 });
 
@@ -95,6 +118,37 @@ describe("tool HTTP mapping", () => {
       name: "search_npi",
       args: { last_name: "Smith", state: "CA", limit: 1, entity_type: "individual" },
       url: "https://gateway.example.test/v1/veriline/npi-registry-lookup/v1/npi/search?last_name=Smith&state=CA&entity_type=individual&limit=1",
+    },
+    {
+      name: "extract_page_markdown",
+      args: {
+        url: "https://example.com",
+        include_links: true,
+        include_images: false,
+        main_content: true,
+        max_chars: 4000,
+      },
+      url: "https://gateway.example.test/v1/veriline/webpage-to-markdown/v1/extract?url=https%3A%2F%2Fexample.com&include_links=true&include_images=false&main_content=true&max_chars=4000",
+    },
+    {
+      name: "extract_page_metadata",
+      args: { url: "https://example.com" },
+      url: "https://gateway.example.test/v1/veriline/webpage-to-markdown/v1/metadata?url=https%3A%2F%2Fexample.com",
+    },
+    {
+      name: "get_sec_company",
+      args: { ticker_or_cik: "AAPL" },
+      url: "https://gateway.example.test/v1/veriline/sec-edgar-financials/v1/company/AAPL",
+    },
+    {
+      name: "get_sec_financials",
+      args: { ticker_or_cik: "AAPL", period: "annual", limit: 1 },
+      url: "https://gateway.example.test/v1/veriline/sec-edgar-financials/v1/financials/AAPL?period=annual&limit=1",
+    },
+    {
+      name: "get_sec_filings",
+      args: { ticker_or_cik: "BRK.B", form: "10-K", limit: 2 },
+      url: "https://gateway.example.test/v1/veriline/sec-edgar-financials/v1/filings/BRK.B?form=10-K&limit=2",
     },
   ];
 
