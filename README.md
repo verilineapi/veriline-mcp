@@ -25,6 +25,14 @@ Registry name: `io.github.verilineapi/veriline-mcp`
 
 <!-- mcp-name: io.github.verilineapi/veriline-mcp -->
 
+## Try it on Glama
+
+The server is listed on [Glama](https://glama.ai/mcp/servers/verilineapi/veriline-mcp):
+
+[![verilineapi/veriline-mcp MCP server](https://glama.ai/mcp/servers/verilineapi/veriline-mcp/badges/score.svg)](https://glama.ai/mcp/servers/verilineapi/veriline-mcp)
+
+On that page you can browse the tools and quality score, and try the server online with [MCP Inspector](https://glama.ai/mcp/inspector) before installing it locally.
+
 ## Get an API key
 
 1. Create an account at [API.market](https://api.market).
@@ -35,6 +43,8 @@ Registry name: `io.github.verilineapi/veriline-mcp`
    - [Webpage to Clean Markdown & Metadata](https://api.market/store/veriline/webpage-to-markdown) — product slug `webpage-to-markdown`
    - [SEC EDGAR Clean Company Financials](https://api.market/store/veriline/sec-edgar-financials) — product slug `sec-edgar-financials`
 3. Copy your API.market subscriber key and set `VERILINE_API_KEY`.
+
+Each product's **Basic** plan is a 7-day trial with **100 calls** at **1 request per second**. Successful `200` responses through the API.market gateway count toward that quota, including `GET /health`. Validation errors (`4xx`) do not. After the trial, paid plans start at Pro (10,000 calls/month).
 
 Store: [https://api.market/store/veriline](https://api.market/store/veriline).
 
