@@ -1,6 +1,8 @@
 # Veriline API MCP Server
 
 [![Run in Postman](https://run.pstmn.io/button.svg)](https://www.postman.com/verilineapi-3605162/veriline-api/overview)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-verilineapi-veriline-mcp-aee7eddb/badge.svg)](https://www.tensorblock.co/mcp/servers/github-verilineapi-veriline-mcp-aee7eddb)
+
 
 The collections cover the five live APIs. Subscriber keys come from [API.market](https://api.market/store/veriline).
 
